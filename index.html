@@ -1,65 +1,154 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Booking Confirmation | Coach Shaun Hockey Academy</title>
+  <title>Payment Confirmation | Coach Shaun Hockey Academy</title>
+
   <style>
     body {
       margin: 0;
       padding: 30px 15px;
       font-family: Arial, sans-serif;
-      background: #f3f5f8;
+      background: #252A30;
       color: #222;
     }
+
     .container {
-      max-width: 650px;
+      max-width: 700px;
       margin: 40px auto;
       background: white;
-      padding: 35px;
+      padding: 30px;
       border-radius: 12px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
     }
-    h1 { color: #163a63; text-align: center; }
-    .status { text-align: center; font-size: 18px; margin: 25px 0; }
-    .details { display: none; margin-top: 25px; }
-    .row { padding: 12px 0; border-bottom: 1px solid #eee; }
-    .label { font-weight: bold; color: #555; }
-    .value { float: right; text-align: right; }
-    .clearfix::after { content: ""; display: table; clear: both; }
+
+    h1 {
+      color: #15191E;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .gold {
+      color: #B58A18;
+      text-align: center;
+      font-weight: bold;
+      margin-bottom: 30px;
+    }
+
+    .status {
+      text-align: center;
+      font-size: 18px;
+      margin: 25px 0;
+      font-weight: bold;
+    }
+
     .success { color: #187a43; }
     .pending { color: #b77900; }
     .error { color: #b42318; }
-    .footer { text-align: center; margin-top: 30px; color: #777; font-size: 14px; }
+
+    .summary {
+      display: none;
+      margin-top: 25px;
+    }
+
+    .booking {
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .booking h2 {
+      font-size: 18px;
+      color: #15191E;
+      margin: 0 0 15px;
+    }
+
+    .row {
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+      overflow: auto;
+    }
+
+    .label {
+      font-weight: bold;
+      color: #555;
+      float: left;
+    }
+
+    .value {
+      float: right;
+      text-align: right;
+      max-width: 60%;
+    }
+
+    .total {
+      margin-top: 25px;
+      padding: 18px;
+      background: #15191E;
+      color: white;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 30px;
+      color: #777;
+      font-size: 14px;
+    }
   </style>
 </head>
+
 <body>
   <div class="container">
-    <h1>Coach Shaun Hockey Academy</h1>
-    <div id="status" class="status">Checking your payment...</div>
 
-    <div id="details" class="details">
-      <div class="row clearfix"><span class="label">Player</span><span class="value" id="child"></span></div>
-      <div class="row clearfix"><span class="label">Coach</span><span class="value" id="coach"></span></div>
-      <div class="row clearfix"><span class="label">Venue</span><span class="value" id="venue"></span></div>
-      <div class="row clearfix"><span class="label">Date</span><span class="value" id="date"></span></div>
-      <div class="row clearfix"><span class="label">Time</span><span class="value" id="time"></span></div>
-      <div class="row clearfix"><span class="label">Amount</span><span class="value" id="amount"></span></div>
-      <div class="row clearfix"><span class="label">Payment</span><span class="value success" id="payment"></span></div>
+    <h1>Coach Shaun Hockey Academy</h1>
+    <div class="gold">PAYMENT CONFIRMATION</div>
+
+    <div id="status" class="status">
+      Checking your payment...
+    </div>
+
+    <div id="summary" class="summary">
+
+      <div id="bookings"></div>
+
+      <div class="total">
+        Total Paid:
+        <span id="amount"></span>
+      </div>
+
+      <div class="row">
+        <span class="label">Payment Status</span>
+        <span class="value success">PAID</span>
+      </div>
+
+      <div class="row">
+        <span class="label">Payment Date</span>
+        <span class="value" id="paidAt"></span>
+      </div>
+
     </div>
 
     <div class="footer">
       <p>Please keep this page for your records.</p>
       <p>Coach Shaun Hockey Academy</p>
     </div>
+
   </div>
 
   <script>
     const SUPABASE_URL = "https://deplfvlemrvojrrjiutw.supabase.co";
-    const FUNCTION_URL = SUPABASE_URL + "/functions/v1/payment-confirmation";
+    const FUNCTION_URL =
+      SUPABASE_URL + "/functions/v1/payment-confirmation";
 
     const statusElement = document.getElementById("status");
-    const detailsElement = document.getElementById("details");
+    const summaryElement = document.getElementById("summary");
 
     function formatDate(value) {
       return new Date(value).toLocaleDateString("en-ZA", {
@@ -77,57 +166,126 @@
       });
     }
 
+    function addRow(container, label, value) {
+      const row = document.createElement("div");
+      row.className = "row";
+
+      const labelElement = document.createElement("span");
+      labelElement.className = "label";
+      labelElement.textContent = label;
+
+      const valueElement = document.createElement("span");
+      valueElement.className = "value";
+      valueElement.textContent = value;
+
+      row.appendChild(labelElement);
+      row.appendChild(valueElement);
+      container.appendChild(row);
+    }
+
+    function displayConfirmation(data) {
+      const bookingsElement = document.getElementById("bookings");
+
+      bookingsElement.replaceChildren();
+
+      data.bookings.forEach((booking, index) => {
+        const card = document.createElement("div");
+        card.className = "booking";
+
+        const heading = document.createElement("h2");
+        heading.textContent = "Booking " + (index + 1);
+        card.appendChild(heading);
+
+        addRow(card, "Player", booking.child_name);
+        addRow(card, "Coach", booking.coach_name);
+        addRow(card, "Venue", booking.venue_name);
+        addRow(card, "Date", formatDate(booking.session_start));
+
+        addRow(
+          card,
+          "Time",
+          formatTime(booking.session_start) +
+          " - " +
+          formatTime(booking.session_end)
+        );
+
+        addRow(card, "Booking Status", "Confirmed");
+
+        bookingsElement.appendChild(card);
+      });
+
+      document.getElementById("amount").textContent =
+        data.currency + " " + Number(data.amount).toFixed(2);
+
+      document.getElementById("paidAt").textContent =
+        data.paid_at ? formatDate(data.paid_at) : "Confirmed";
+
+      statusElement.textContent =
+        "Payment Confirmed! Your bookings are secured.";
+
+      statusElement.className = "status success";
+
+      summaryElement.style.display = "block";
+    }
+
     async function loadConfirmation() {
-      const token = new URLSearchParams(window.location.search).get("token");
+      const token =
+        new URLSearchParams(window.location.search).get("token");
 
       if (!token) {
-        statusElement.textContent = "We couldn't find your booking reference.";
+        statusElement.textContent =
+          "We couldn't find your payment reference.";
         statusElement.className = "status error";
         return;
       }
 
-      try {
-        const response = await fetch(FUNCTION_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ token: token })
-        });
+      for (let attempt = 0; attempt < 15; attempt++) {
+        try {
+          const response = await fetch(FUNCTION_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ token: token })
+          });
 
-        const data = await response.json();
+          const data = await response.json();
 
-        if (!response.ok) {
-          statusElement.textContent = data.error || "Unable to retrieve your booking.";
-          statusElement.className = "status error";
-          return;
-        }
+          if (!response.ok) {
+            statusElement.textContent =
+              data.error || "Unable to retrieve your booking.";
+            statusElement.className = "status error";
+            return;
+          }
 
-        if (!data.success) {
-          statusElement.textContent = "Your payment is being verified. Please allow a few moments and refresh this page.";
+          if (data.success && Array.isArray(data.bookings)) {
+            displayConfirmation(data);
+            return;
+          }
+
+          statusElement.textContent =
+            "Your payment is being verified. Please wait...";
           statusElement.className = "status pending";
-          return;
+
+        } catch (error) {
+          statusElement.textContent =
+            "Unable to connect to the booking system. Retrying...";
+          statusElement.className = "status pending";
         }
 
-        statusElement.textContent = "Payment Confirmed! Your booking is secured.";
-        statusElement.className = "status success";
-
-        document.getElementById("child").textContent = data.child_name;
-        document.getElementById("coach").textContent = data.coach_name;
-        document.getElementById("venue").textContent = data.venue_name;
-        document.getElementById("date").textContent = formatDate(data.session_start);
-        document.getElementById("time").textContent =
-          formatTime(data.session_start) + " - " + formatTime(data.session_end);
-        document.getElementById("amount").textContent =
-          data.currency + " " + Number(data.amount).toFixed(2);
-        document.getElementById("payment").textContent = "Paid";
-
-        detailsElement.style.display = "block";
-      } catch (error) {
-        statusElement.textContent = "We couldn't connect to the booking system. Please refresh this page.";
-        statusElement.className = "status error";
+        await new Promise(resolve => setTimeout(resolve, 2000));
       }
+
+      statusElement.textContent =
+        "Your payment is still being processed. Please refresh this page shortly or check My Bookings & Credits.";
+
+      statusElement.className = "status pending";
     }
+
+    loadConfirmation();
+  </script>
+</body>
+</html>
 
     loadConfirmation();
   </script>
