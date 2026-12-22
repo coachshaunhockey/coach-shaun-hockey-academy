@@ -232,16 +232,41 @@
         bookingsElement.appendChild(card);
       });
 
-      document.getElementById("amount").textContent =
-        data.currency + " " + Number(data.amount).toFixed(2);
+      const paymentStatusElement =
+  document.getElementById("paymentStatus");
 
-      document.getElementById("paidAt").textContent =
-        data.paid_at ? formatDate(data.paid_at) : "Confirmed";
+if (data.payment_method === "payment_code") {
+  document.getElementById("totalContainer").style.display = "none";
+  document.getElementById("paymentDateRow").style.display = "none";
 
-      statusElement.textContent =
-        "Payment Confirmed! Your bookings are secured.";
+  paymentStatusElement.textContent =
+    "AWAITING VERIFICATION";
 
-      statusElement.className = "status success";
+  paymentStatusElement.className = "value pending";
+
+  statusElement.textContent =
+    "Booking Confirmed! Your sessions are secured. Payment is awaiting verification.";
+
+  statusElement.className = "status success";
+
+} else {
+  document.getElementById("totalContainer").style.display = "block";
+  document.getElementById("paymentDateRow").style.display = "block";
+
+  document.getElementById("amount").textContent =
+    data.currency + " " + Number(data.amount).toFixed(2);
+
+  document.getElementById("paidAt").textContent =
+    data.paid_at ? formatDate(data.paid_at) : "Confirmed";
+
+  paymentStatusElement.textContent = "PAID";
+  paymentStatusElement.className = "value success";
+
+  statusElement.textContent =
+    "Payment Confirmed! Your bookings are secured.";
+
+  statusElement.className = "status success";
+}
 
       summaryElement.style.display = "block";
     }
