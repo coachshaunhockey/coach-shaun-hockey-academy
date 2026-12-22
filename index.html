@@ -184,6 +184,60 @@
       });
     }
 
+    function formatCalendarDate(value) {
+  return new Date(value)
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}/, "");
+}
+
+function escapeCalendarText(value) {
+  return String(value || "")
+    .replace(/\\/g, "\\\\")
+    .replace(/,/g, "\\,")
+    .replace(/;/g, "\\;")
+    .replace(/\n/g, "\\n");
+}
+
+function addToCalendar(booking) {
+  const title = "Hockey Coaching - " + booking.child_name;
+
+  const description =
+    "Coach: " + (booking.coach_name || "") +
+    "\\nVenue: " + (booking.venue_name || "");
+
+  const location = booking.venue_name || "";
+
+  const calendarEvent = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Coach Shaun Hockey Academy//Bookings//EN",
+    "BEGIN:VEVENT",
+    "UID:" + crypto.randomUUID() + "@coachshaunhockey.com",
+    "DTSTAMP:" + formatCalendarDate(new Date()),
+    "DTSTART:" + formatCalendarDate(booking.session_start),
+    "DTEND:" + formatCalendarDate(booking.session_end),
+    "SUMMARY:" + escapeCalendarText(title),
+    "DESCRIPTION:" + escapeCalendarText(description),
+    "LOCATION:" + escapeCalendarText(location),
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ].join("\r\n");
+
+  const blob = new Blob([calendarEvent], {
+    type: "text/calendar;charset=utf-8"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "hockey-session.ics";
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
+    
     function addRow(container, label, value) {
       const row = document.createElement("div");
       row.className = "row";
