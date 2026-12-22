@@ -283,7 +283,31 @@ function addToCalendar(booking) {
 
         addRow(card, "Booking Status", "Confirmed");
 
-        bookingsElement.appendChild(card);
+const calendarButton = document.createElement("button");
+calendarButton.textContent = "ADD TO CALENDAR";
+calendarButton.type = "button";
+
+calendarButton.style.cssText = `
+  width: 100%;
+  margin-top: 18px;
+  padding: 14px;
+  background: #15191E;
+  color: #D4A72C;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  font-size: 14px;
+  letter-spacing: 1px;
+  cursor: pointer;
+`;
+
+calendarButton.addEventListener("click", () => {
+  addToCalendar(booking);
+});
+
+card.appendChild(calendarButton);
+
+bookingsElement.appendChild(card);
       });
 
       const paymentStatusElement =
